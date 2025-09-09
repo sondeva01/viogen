@@ -1,0 +1,16 @@
+# Archivo simple para hosting compartido
+RewriteEngine On
+
+# Forzar HTTPS (si tu hosting lo soporta)
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Service Worker
+<Files "sw.js">
+    Header set Cache-Control "no-cache"
+</Files>
+
+# Manifest
+<Files "manifest.json">
+    Header set Cache-Control "no-cache"
+</Files>

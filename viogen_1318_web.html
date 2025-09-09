@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Encuesta para Adolescentes 13–18 (VG)</title>
+  <style>
+    :root{
+      --bg-primary:#fafbfc; --bg-secondary:#f5f7fa;
+      --card:#ffffff; --card-elevated:#ffffff;
+      --primary:#007aff; --primary-hover:#0051d5; --primary-light:#f0f8ff;
+      --secondary:#5ac8fa; --accent:#ff9500; --success:#30d158; --warning:#ffcc00; --danger:#ff3b30;
+      --text-primary:#1d1d1f; --text-secondary:#8e8e93; --text-tertiary:#aeaeb2;
+      --border:#e5e5ea; --border-light:#f2f2f7; --separator:#d1d1d6;
+      --shadow:0 2px 10px rgba(0,0,0,0.06); --shadow-light:0 1px 4px rgba(0,0,0,0.04);
+      --radius:12px; --radius-large:16px; --radius-small:8px;
+    }
+    
+    *{box-sizing:border-box; -webkit-font-smoothing:antialiased}
+    
+    body{
+      margin:0; padding:20px; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color:var(--text-primary); font-size:17px; line-height:1.47;
+    }
+    
+    .container{
+      width:100%; max-width:520px; background:var(--card); border-radius:var(--radius-large);
+      box-shadow:var(--shadow); padding:32px; text-align:center;
+      border:1px solid var(--border-light);
+    }
+    
+    .progressbar{
+      width:100%; height:4px; background:var(--border-light); border-radius:2px;
+      overflow:hidden; margin-bottom:24px;
+    }
+    
+    .progress{
+      height:100%; width:0; background:var(--primary); transition:width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      border-radius:2px;
+    }
+    
+    h1{
+      font-size:28px; font-weight:700; margin:0 0 8px 0; color:var(--text-primary);
+      letter-spacing:-0.022em;
+    }
+    
+    .screen{display:none; animation:fadeIn 0.3s ease-in-out}
+    .screen.active{display:block}
+    
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(8px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+    
+    fieldset{
+      border:0; margin:20px 0; padding:0; text-align:left;
+    }
+    
+    legend{
+      font-size:20px; font-weight:600; margin-bottom:16px; color:var(--text-primary);
+      text-align:center; width:100%; line-height:1.4;
+    }
+    
+    .options{
+      display:flex; flex-direction:column; gap:8px; margin-top:20px;
+    }
+    
+    .opt{
+      display:flex; align-items:center; gap:12px; background:var(--card-elevated);
+      border:1px solid var(--border-light); border-radius:var(--radius); padding:18px 20px;
+      cursor:pointer; transition:all 0.2s ease; font-size:17px;
+    }
+    
+    .opt:hover{
+      background:var(--primary-light); border-color:var(--primary);
+      transform:translateY(-1px); box-shadow:var(--shadow);
+    }
+    
+    .opt input{
+      width:20px; height:20px; accent-color:var(--primary); margin:0;
+    }
+    
+    .opt:focus-within{
+      outline:2px solid var(--primary); outline-offset:2px;
+      background:var(--primary-light);
+    }
+    
+    .btnrow{
+      display:flex; gap:12px; justify-content:center; margin-top:32px;
+      flex-wrap:wrap;
+    }
+    
+    .btn{
+      border:0; border-radius:var(--radius); padding:14px 28px; font-weight:600;
+      font-size:17px; cursor:pointer; transition:all 0.2s ease; min-width:120px;
+      font-family:inherit;
+    }
+    
+    .btn.primary{
+      background:var(--primary); color:#fff; box-shadow:var(--shadow-light);
+    }
+    
+    .btn.primary:hover{
+      background:var(--primary-hover); transform:translateY(-1px);
+      box-shadow:var(--shadow);
+    }
+    
+    .btn.muted{
+      background:var(--border-light); color:var(--text-secondary);
+    }
+    
+    .btn.muted:hover{
+      background:var(--border); transform:translateY(-1px);
+    }
+    
+    .btn.danger{
+      background:var(--danger); color:#fff; box-shadow:var(--shadow-light);
+    }
+    
+    .btn.danger:hover{
+      background:#e60026; transform:translateY(-1px); box-shadow:var(--shadow);
+    }
+    
+    .help{
+      background:linear-gradient(135deg, #fff5f5 0%, #fef2f2 100%);
+      border:1px solid #fecaca; border-radius:var(--radius); padding:20px;
+      margin-top:20px; text-align:left; display:none;
+    }
+    
+    .help p{margin:0 0 12px 0; font-weight:600; color:#dc2626;}
+    .help ul{margin:8px 0 0 0; padding-left:20px; color:#7f1d1d;}
+    .help li{margin:4px 0; line-height:1.5;}
+    
+    .assent{
+      background:linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border:1px solid #7dd3fc; border-radius:var(--radius); padding:20px;
+      margin:20px 0; text-align:left;
+    }
+    
+    .assent strong{color:var(--primary); font-weight:600;}
+    
+    .footnote{
+      font-size:15px; color:var(--text-tertiary); margin-top:12px;
+      text-align:center; line-height:1.4;
+    }
+    
+    @media (max-width: 640px) {
+      body{padding:16px;}
+      .container{padding:24px; max-width:100%;}
+      h1{font-size:24px;}
+      legend{font-size:18px;}
+      .btn{min-width:100px; padding:12px 20px; font-size:16px;}
+      .btnrow{flex-direction:column; align-items:center;}
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="form" aria-labelledby="title">
+    <div class="progressbar" aria-label="Progreso">
+      <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-live="polite"></div>
+    </div>
+
+    <h1 id="title">Mi Voz Cuenta (13-18 años)</h1>
+
+    <section class="screen active" id="screen-consent" data-step="0" aria-describedby="consent-desc">
+      <p id="consent-desc" class="assent"><strong>Antes de empezar:</strong> Tu participación es voluntaria y confidencial. No te pediremos tu nombre. Puedes detenerte en cualquier momento. Si algo de lo que lees te incomoda o preocupa, puedes hablar con un adulto de confianza.</p>
+      <fieldset>
+        <legend>¿Quieres participar?</legend>
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="consent" value="si" required/> Sí, quiero participar
+          </label>
+          <label class="opt">
+            <input type="radio" name="consent" value="no" required/> No quiero participar
+          </label>
+        </div>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn danger" type="button" id="exitBtn">Salir</button>
+        <button class="btn primary" type="button" id="startBtn">Comenzar</button>
+      </div>
+      <p class="footnote">Si eliges "No", la encuesta terminará. No hay ninguna consecuencia. Gracias por tu tiempo.</p>
+    </section>
+
+    <form id="surveyForm" class="screen" data-step="1" aria-live="polite">
+      
+      <!-- Q1 Edad -->
+      <fieldset data-q="1">
+        <legend>1. ¿Cuántos años tienes?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1" value="13"/> 13 años</label>
+          <label class="opt"><input type="radio" name="q1" value="14"/> 14 años</label>
+          <label class="opt"><input type="radio" name="q1" value="15"/> 15 años</label>
+          <label class="opt"><input type="radio" name="q1" value="16"/> 16 años</label>
+          <label class="opt"><input type="radio" name="q1" value="17"/> 17 años</label>
+          <label class="opt"><input type="radio" name="q1" value="18"/> 18 años</label>
+          <label class="opt"><input type="radio" name="q1" value="prefiero_no_responder"/> Prefiero no responder</label>
+        </div>
+      </fieldset>
+
+      <!-- Q2 Grado Escolar -->
+      <fieldset data-q="2">
+        <legend>2. ¿En qué grado escolar estás?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q2" value="secundaria_1"/> 1º de secundaria</label>
+          <label class="opt"><input type="radio" name="q2" value="secundaria_2"/> 2º de secundaria</label>
+          <label class="opt"><input type="radio" name="q2" value="secundaria_3"/> 3º de secundaria</label>
+          <label class="opt"><input type="radio" name="q2" value="preparatoria_1"/> 1º de preparatoria / bachillerato</label>
+          <label class="opt"><input type="radio" name="q2" value="preparatoria_2"/> 2º de preparatoria / bachillerato</label>
+          <label class="opt"><input type="radio" name="q2" value="preparatoria_3"/> 3º de preparatoria / bachillerato</label>
+          <label class="opt"><input type="radio" name="q2" value="otro"/> Otro</label>
+          <label class="opt"><input type="radio" name="q2" value="prefiero_no_responder"/> Prefiero no responder</label>
+        </div>
+      </fieldset>
+
+      <!-- Q3 Percepción Igualdad -->
+      <fieldset data-q="3">
+        <legend>3. ¿Qué tan de acuerdo estás con que mujeres y hombres deben tener los mismos derechos y oportunidades?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3" value="muy_de_acuerdo"/> Muy de acuerdo</label>
+          <label class="opt"><input type="radio" name="q3" value="de_acuerdo"/> De acuerdo</label>
+          <label class="opt"><input type="radio" name="q3" value="en_desacuerdo"/> En desacuerdo</label>
+          <label class="opt"><input type="radio" name="q3" value="muy_en_desacuerdo"/> Muy en desacuerdo</label>
+          <label class="opt"><input type="radio" name="q3" value="no_se"/> No sé / No me importa</label>
+        </div>
+      </fieldset>
+      
+      <!-- Q4 Tareas del Hogar -->
+      <fieldset data-q="4">
+        <legend>4. En tu opinión, ¿los hombres deben participar igual que las mujeres en las tareas del hogar?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q4" value="si_siempre"/> Sí, siempre</label>
+          <label class="opt"><input type="radio" name="q4" value="a_veces"/> A veces, si pueden o quieren</label>
+          <label class="opt"><input type="radio" name="q4" value="no"/> No, es principalmente responsabilidad de la mujer</label>
+          <label class="opt"><input type="radio" name="q4" value="no_se"/> No sé / Sin opinión</label>
+        </div>
+      </fieldset>
+
+      <!-- Q5 Violencia Psicológica (Escuela) -->
+      <fieldset data-q="5">
+        <legend>5. En el último año, en tu escuela, ¿alguien te ha insultado, humillado o dicho groserías?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q5" value="nunca"/> Nunca</label>
+          <label class="opt"><input type="radio" name="q5" value="pocas_veces"/> Pocas veces</label>
+          <label class="opt"><input type="radio" name="q5" value="algunas_veces"/> Algunas veces</label>
+          <label class="opt"><input type="radio" name="q5" value="muchas_veces"/> Muchas veces</label>
+        </div>
+      </fieldset>
+      
+      <!-- Q6 Violencia Física (Escuela) -->
+      <fieldset data-q="6">
+        <legend>6. En el último año, en tu escuela, ¿alguien te ha empujado, jaloneado o golpeado a propósito?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q6" value="nunca"/> Nunca</label>
+          <label class="opt"><input type="radio" name="q6" value="pocas_veces"/> Pocas veces</label>
+          <label class="opt"><input type="radio" name="q6" value="algunas_veces"/> Algunas veces</label>
+          <label class="opt"><input type="radio" name="q6" value="muchas_veces"/> Muchas veces</label>
+        </div>
+      </fieldset>
+
+      <!-- Q7 Violencia de Género (Escuela) -->
+      <fieldset data-q="7">
+        <legend>7. En el último año, en tu escuela, ¿alguien ha hecho comentarios o bromas ofensivas sobre tu cuerpo o por ser mujer?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q7" value="nunca"/> Nunca</label>
+          <label class="opt"><input type="radio" name="q7" value="pocas_veces"/> Pocas veces</label>
+          <label class="opt"><input type="radio" name="q7" value="algunas_veces"/> Algunas veces</label>
+          <label class="opt"><input type="radio" name="q7" value="muchas_veces"/> Muchas veces</label>
+        </div>
+      </fieldset>
+
+      <!-- Q8 Violencia Sexual (Escuela) -->
+      <fieldset data-q="8">
+        <legend>8. En el último año, en tu escuela, ¿alguien te ha tocado de forma que te hizo sentir incómoda?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q8" value="nunca"/> Nunca</label>
+          <label class="opt"><input type="radio" name="q8" value="pocas_veces"/> Pocas veces</label>
+          <label class="opt"><input type="radio" name="q8" value="algunas_veces"/> Algunas veces</label>
+          <label class="opt"><input type="radio" name="q8" value="muchas_veces"/> Muchas veces</label>
+        </div>
+      </fieldset>
+
+      <!-- Q9 Acoso Callejero -->
+      <fieldset data-q="9">
+        <legend>9. En la calle o transporte público, ¿te has sentido insegura o acosada (piropos ofensivos, silbidos, ser perseguida)?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q9" value="nunca"/> Nunca</label>
+          <label class="opt"><input type="radio" name="q9" value="pocas_veces"/> Pocas veces</label>
+          <label class="opt"><input type="radio" name="q9" value="algunas_veces"/> Algunas veces</label>
+          <label class="opt"><input type="radio" name="q9" value="muchas_veces"/> Muchas veces</label>
+        </div>
+      </fieldset>
+
+      <!-- Q10 Control Noviazgo -->
+      <fieldset data-q="10">
+        <legend>10. Si tienes o has tenido pareja, ¿ha revisado tu celular o redes sociales sin tu permiso?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q10" value="si"/> Sí</label>
+          <label class="opt"><input type="radio" name="q10" value="no"/> No</label>
+          <label class="opt"><input type="radio" name="q10" value="no_aplica"/> No tengo o he tenido pareja</label>
+        </div>
+      </fieldset>
+
+      <!-- Q11 Control Social Noviazgo -->
+      <fieldset data-q="11">
+        <legend>11. Si tienes o has tenido pareja, ¿te ha dicho cómo vestir o con quién puedes hablar?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q11" value="si"/> Sí</label>
+          <label class="opt"><input type="radio" name="q11" value="no"/> No</label>
+          <label class="opt"><input type="radio" name="q11" value="no_aplica"/> No tengo o he tenido pareja</label>
+        </div>
+      </fieldset>
+
+      <!-- Q12 Coerción Noviazgo -->
+      <fieldset data-q="12">
+        <legend>12. Si tienes o has tenido pareja, ¿te ha presionado para hacer algo que no querías?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q12" value="si"/> Sí</label>
+          <label class="opt"><input type="radio" name="q12" value="no"/> No</label>
+          <label class="opt"><input type="radio" name="q12" value="no_aplica"/> No tengo o he tenido pareja</label>
+        </div>
+      </fieldset>
+
+      <!-- Q13 Ciberacoso Fotos -->
+      <fieldset data-q="13">
+        <legend>13. ¿Alguien ha compartido fotos o videos íntimos tuyos sin tu permiso en internet o redes sociales?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q13" value="si"/> Sí</label>
+          <label class="opt"><input type="radio" name="q13" value="no"/> No</label>
+          <label class="opt"><input type="radio" name="q13" value="no_se"/> No sé</label>
+        </div>
+      </fieldset>
+
+      <!-- Q14 Ciberacoso Mensajes -->
+      <fieldset data-q="14">
+        <legend>14. ¿Has recibido mensajes con insultos, amenazas o propuestas sexuales que te hicieron sentir mal?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q14" value="si"/> Sí</label>
+          <label class="opt"><input type="radio" name="q14" value="no"/> No</label>
+          <label class="opt"><input type="radio" name="q14" value="prefiero_no_responder"/> Prefiero no responder</label>
+        </div>
+      </fieldset>
+      
+      <!-- Q15 Pedir Ayuda -->
+      <fieldset data-q="15">
+        <legend>15. Si tuvieras un problema o te sintieras en peligro, ¿sabrías a quién pedir ayuda?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q15" value="si_exactamente"/> Sí, sé exactamente a quién</label>
+          <label class="opt"><input type="radio" name="q15" value="creo_que_si"/> Creo que sí</label>
+          <label class="opt"><input type="radio" name="q15" value="no_segura"/> No estoy segura</label>
+          <label class="opt"><input type="radio" name="q15" value="no"/> No</label>
+        </div>
+      </fieldset>
+      
+      <!-- Q16 Red de Apoyo -->
+      <fieldset data-q="16">
+        <legend>16. ¿Con quién te sentirías más cómoda hablando de un problema personal o de violencia?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q16" value="madre_padre"/> Mamá o Papá</label>
+          <label class="opt"><input type="radio" name="q16" value="amiga_amigo"/> Una amiga o amigo</label>
+          <label class="opt"><input type="radio" name="q16" value="maestra_maestro"/> Una maestra o maestro</label>
+          <label class="opt"><input type="radio" name="q16" value="otro_familiar"/> Otro familiar</label>
+          <label class="opt"><input type="radio" name="q16" value="nadie"/> Con nadie</label>
+          <label class="opt"><input type="radio" name="q16" value="otro"/> Otro</label>
+        </div>
+      </fieldset>
+
+      <!-- Q17 Seguridad en Casa -->
+      <fieldset data-q="17">
+        <legend>17. En general, ¿qué tan segura te sientes en tu casa?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q17" value="muy_segura"/> Muy segura</label>
+          <label class="opt"><input type="radio" name="q17" value="segura"/> Segura</label>
+          <label class="opt"><input type="radio" name="q17" value="insegura"/> Insegura</label>
+          <label class="opt"><input type="radio" name="q17" value="muy_insegura"/> Muy insegura</label>
+        </div>
+      </fieldset>
+
+      <!-- Q18 Seguridad en Escuela -->
+      <fieldset data-q="18">
+        <legend>18. En general, ¿qué tan segura te sientes en tu escuela?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q18" value="muy_segura"/> Muy segura</label>
+          <label class="opt"><input type="radio" name="q18" value="segura"/> Segura</label>
+          <label class="opt"><input type="radio" name="q18" value="insegura"/> Insegura</label>
+          <label class="opt"><input type="radio" name="q18" value="muy_insegura"/> Muy insegura</label>
+        </div>
+      </fieldset>
+      
+      <!-- Q19 Seguridad en Comunidad -->
+      <fieldset data-q="19">
+        <legend>19. En general, ¿qué tan segura te sientes en tu comunidad (calles, parques)?</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q19" value="muy_segura"/> Muy segura</label>
+          <label class="opt"><input type="radio" name="q19" value="segura"/> Segura</label>
+          <label class="opt"><input type="radio" name="q19" value="insegura"/> Insegura</label>
+          <label class="opt"><input type="radio" name="q19" value="muy_insegura"/> Muy insegura</label>
+        </div>
+      </fieldset>
+
+      <!-- Q20 Futuro -->
+      <fieldset data-q="20">
+        <legend>20. ¿Cómo te imaginas tu vida en 5 años? (Elige hasta 3 opciones)</legend>
+        <div class="options">
+          <label class="opt"><input type="checkbox" name="q20" value="estudiando"/> Estudiando una carrera</label>
+          <label class="opt"><input type="checkbox" name="q20" value="trabajando"/> Trabajando en algo que me gusta</label>
+          <label class="opt"><input type="checkbox" name="q20" value="familia"/> Formando mi propia familia</label>
+          <label class="opt"><input type="checkbox" name="q20" value="independiente"/> Siendo independiente</label>
+          <label class="opt"><input type="checkbox" name="q20" value="sin_violencia"/> Viviendo una vida sin violencia</label>
+          <label class="opt"><input type="checkbox" name="q20" value="viajando"/> Viajando y conociendo lugares</label>
+          <label class="opt"><input type="checkbox" name="q20"value="otro"/> Otro</label>
+        </div>
+      </fieldset>
+
+      <div id="helpBox" class="help" aria-live="assertive">
+        <p><strong>¿Necesitas hablar con alguien? No estás sola.</strong></p>
+        <ul>
+          <li>Habla con un adulto de confianza (maestra, familiar, etc.).</li>
+          <li>Línea Nacional contra la Violencia de Género: <strong>800 10 84 053</strong></li>
+          <li>Emergencias: <strong>911</strong></li>
+        </ul>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn muted" type="button" id="prevBtn">Anterior</button>
+        <button class="btn primary" type="button" id="nextBtn">Siguiente</button>
+      </div>
+    </form>
+
+    <section class="screen" id="screen-finish" data-step="99">
+      <h2>¡Gracias por tu confianza y participación! 🌟</h2>
+      <p style="font-size:18px; color:var(--primary); font-weight:500;">Tus respuestas son anónimas y muy valiosas para crear espacios más seguros para todas.</p>
+      
+      <div style="background:linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border:1px solid #7dd3fc; border-radius:var(--radius); padding:20px; margin:20px 0;">
+        <p style="font-weight:600; color:var(--primary); margin:0 0 12px 0;">Tu voz hace la diferencia</p>
+        <p style="margin:0; color:#0c4a6e;">Compartir tu perspectiva nos ayuda a entender mejor los problemas y a buscar soluciones.</p>
+      </div>
+
+      <div class="help" style="display:block">
+        <p><strong>Si algo te preocupa o necesitas ayuda, recuerda que hay opciones:</strong></p>
+        <ul>
+          <li>Habla con un adulto de confianza.</li>
+          <li>Línea Nacional contra la Violencia de Género: <strong>800 10 84 053</strong></li>
+          <li>Emergencias: <strong>911</strong></li>
+        </ul>
+      </div>
+
+      <div style="margin-top:24px;">
+        <button class="btn primary" type="button" id="doneBtn">Finalizar</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TOTAL_Q = 20;
+    const SURVEY_VERSION = "B_13_18_v1.0_vg";
+    const SEND_ON_FINISH = true;
+    // Configuración segura - Sin exponer credenciales
+    // Cargar estado del sistema
+    fetch('api/get-config.php')
+      .then(response => response.text())
+      .then(script => {
+        eval(script);
+        if (window.VIOGEN_CONFIG) {
+          if (window.VIOGEN_CONFIG.configured) {
+            console.log('✅ Sistema configurado y listo');
+          } else {
+            console.error('❌ Sistema no configurado:', window.VIOGEN_CONFIG.message);
+            alert('⚠️ Sistema no configurado. Consulte la documentación.');
+          }
+        }
+      })
+      .catch(e => console.error('⚠️ Error cargando configuración:', e));
+
+    const progressEl = document.getElementById("progress");
+    const consentScreen = document.getElementById("screen-consent");
+    const surveyForm = document.getElementById("surveyForm");
+    const finishScreen = document.getElementById("screen-finish");
+    const helpBox = document.getElementById("helpBox");
+
+    const startBtn = document.getElementById("startBtn");
+    const exitBtn = document.getElementById("exitBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const doneBtn = document.getElementById("doneBtn");
+
+    let step = 0;
+    let qIndex = 1;
+    let startTime = null;
+    const itemTimers = {};
+    let lastTick = null;
+    let locationData = {};
+
+    // 🌐 IP DETECTION FUNCTIONS
+    async function getUserRealIP() {
+      const ipServices = [
+        { url: 'https://api.ipify.org?format=json', key: 'ip' },
+        { url: 'https://ipapi.co/json/', key: 'ip' },
+        { url: 'https://api.ip.sb/jsonip', key: 'ip' },
+        { url: 'https://ipinfo.io/json', key: 'ip' },
+        { url: 'https://httpbin.org/ip', key: 'origin' }
+      ];
+      
+      for (const service of ipServices) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          
+          const response = await fetch(service.url, { 
+            method: 'GET',
+            signal: controller.signal,
+            mode: 'cors',
+            cache: 'no-cache'
+          });
+          
+          clearTimeout(timeoutId);
+          
+          if (response.ok) {
+            let ip;
+            
+            if (service.key === 'text') {
+              ip = (await response.text()).trim();
+            } else if (service.key === 'origin') {
+              const data = await response.json();
+              ip = data.origin || data.ip;
+            } else {
+              const data = await response.json();
+              ip = data[service.key] || data.ip;
+            }
+            
+            if (ip) {
+              if (ip.includes(':')) ip = ip.split(':')[0];
+              console.log(`✅ IP obtenida de ${service.url}: ${ip}`);
+              return ip;
+            }
+          }
+        } catch (error) {
+          console.warn(`❌ Fallo servicio ${service.url}:`, error.message);
+          continue;
+        }
+      }
+      
+      console.warn('⚠️ No se pudo obtener IP de ningún servicio');
+      return null;
+    }
+
+    // Get geolocation
+    async function getLocation() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+          locationData.location_error = 'Geolocation not supported';
+          resolve();
+          return;
+        }
+        
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            locationData.latitude = position.coords.latitude;
+            locationData.longitude = position.coords.longitude;
+            locationData.location_accuracy = position.coords.accuracy;
+            locationData.location_timestamp = new Date(position.timestamp).toISOString();
+            
+            // 🌐 Get user IP address
+            try {
+              locationData.user_real_ip = await Promise.race([
+                getUserRealIP(),
+                new Promise(resolve => setTimeout(() => resolve(null), 6000))
+              ]);
+              locationData.ip_detection_source = locationData.user_real_ip ? 'client_api' : 'failed';
+            } catch (error) {
+              console.warn('IP detection failed:', error);
+              locationData.user_real_ip = null;
+              locationData.ip_detection_source = 'failed';
+            }
+            
+            console.log('📍 Location and IP obtained:', locationData);
+            resolve();
+          },
+          async (error) => {
+            locationData.location_error = error.message;
+            
+            // Even if geolocation fails, try to get IP
+            try {
+              locationData.user_real_ip = await Promise.race([
+                getUserRealIP(),
+                new Promise(resolve => setTimeout(() => resolve(null), 6000))
+              ]);
+              locationData.ip_detection_source = locationData.user_real_ip ? 'client_api' : 'failed';
+            } catch (ipError) {
+              console.warn('IP detection failed:', ipError);
+              locationData.user_real_ip = null;
+              locationData.ip_detection_source = 'failed';
+            }
+            
+            console.log('📍 Location error but IP attempt made:', error.message);
+            resolve();
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 60000
+          }
+        );
+      });
+    }
+    let geoLocationAttempted = false;
+
+    function showScreen(el){
+      document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+      el.classList.add("active");
+      updateProgress();
+    }
+
+    function updateProgress(){
+      let pct = 0;
+      if(step===0) pct = 0;
+      else if(step===99) pct = 100;
+      else pct = Math.round((qIndex-1)/TOTAL_Q*100);
+      progressEl.style.width = pct + "%";
+      progressEl.setAttribute("aria-valuenow", pct);
+    }
+
+    function showQuestion(idx){
+      qIndex = idx;
+      step = idx;
+      surveyForm.querySelectorAll("fieldset").forEach(fs => {
+        fs.style.display = (parseInt(fs.dataset.q,10) === idx) ? "block" : "none";
+      });
+      const currentFs = surveyForm.querySelector(`fieldset[data-q="${idx}"]`);
+      if(currentFs){ currentFs.querySelector("legend").focus?.(); }
+      updateProgress();
+      lastTick = Date.now();
+    }
+    
+    function guardItemTime(prevIdx){
+      if(!lastTick) return;
+      const elapsed = Math.max(0, Math.round((Date.now() - lastTick)/1000));
+      itemTimers[prevIdx] = (itemTimers[prevIdx]||0) + elapsed;
+      lastTick = Date.now();
+    }
+
+    function hasAnswer(idx){
+      const name = "q"+idx;
+      const inputType = surveyForm.querySelector(`input[name="${name}"]`).type;
+      if (inputType === 'checkbox') {
+        return surveyForm.querySelectorAll(`input[name="${name}"]:checked`).length > 0;
+      }
+      return !!surveyForm.querySelector(`input[name="${name}"]:checked`);
+    }
+
+    function valueOf(idx){
+      const name = "q"+idx;
+      const inputs = surveyForm.querySelectorAll(`input[name="${name}"]:checked`);
+      if (inputs.length === 0) return null;
+      if (inputs[0].type === 'checkbox') {
+        return Array.from(inputs).map(cb => cb.value);
+      }
+      return inputs[0].value;
+    }
+
+    function riskCheck(idx){
+      const v = valueOf(idx);
+      // Show help if feeling very unsafe or has nobody to talk to
+      if ((idx === 16 && v === 'nadie') ||
+          (idx === 17 && v === 'muy_insegura') ||
+          (idx === 18 && v === 'muy_insegura') ||
+          (idx === 19 && v === 'muy_insegura')
+      ) {
+        helpBox.style.display = "block";
+      }
+    }
+
+    function toFinish(){
+      step = 99;
+      showScreen(finishScreen);
+      updateProgress();
+    }
+
+    async function getPayload(){
+      const responses = {};
+      for(let i=1;i<=TOTAL_Q;i++){
+        const answer = valueOf(i);
+        if(answer) {
+          responses["q"+i] = answer;
+        }
+      }
+      
+      const payload = {
+        segment: "B_13_18",
+        survey_version: SURVEY_VERSION,
+        started_at: startTime,
+        finished_at: new Date().toISOString(),
+        duration_seconds: startTime ? Math.round((Date.now() - new Date(startTime))/1000) : 0,
+        per_item_seconds: itemTimers,
+        responses: responses,
+        locale: "es-MX",
+        mode: "web_school",
+        ...locationData
+      };
+      
+      return payload;
+    }
+
+    async function submit(){
+      const payload = await getPayload();
+      console.log('🚀 ENVIANDO VIA SERVIDOR SEGURO...');
+      console.log('Payload:', JSON.stringify(payload, null, 2));
+      
+      // Agregar tipo de encuesta para el servidor
+      payload.survey_type = '1318';
+      
+      try {
+        // Enviar al endpoint seguro del servidor (no expone credenciales)
+        const response = await fetch('api/submit-survey.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('✅ ¡ENVIADO EXITOSAMENTE!', result);
+          alert('✅ Encuesta guardada correctamente');
+        } else {
+          const error = await response.json();
+          throw new Error(error.error || `HTTP error! status: ${response.status}`);
+        }
+        
+      } catch (error) {
+        console.error('💥 ERROR DE ENVÍO:', error);
+        localStorage.setItem('survey_backup_' + Date.now(), JSON.stringify(payload));
+        alert('⚠️ Error de conexión. Datos guardados localmente.');
+      }
+    }
+
+    startBtn.addEventListener("click", async () => {
+      const c = document.querySelector('input[name="consent"]:checked')?.value;
+      if(c !== "si"){
+        window.location.href = "about:blank";
+        return;
+      }
+      
+      startTime = new Date().toISOString();
+      
+      // Get location when survey starts
+      if (!geoLocationAttempted) {
+        geoLocationAttempted = true;
+        await getLocation();
+      }
+      
+      showScreen(surveyForm);
+      showQuestion(1);
+    });
+
+    exitBtn.addEventListener("click", () => { window.location.href = "about:blank"; });
+
+    prevBtn.addEventListener("click", () => {
+      if(qIndex>1){
+        guardItemTime(qIndex);
+        showQuestion(qIndex-1);
+      } else {
+        step = 0; showScreen(consentScreen);
+      }
+    });
+
+    nextBtn.addEventListener("click", async () => {
+      if(!hasAnswer(qIndex)){
+        alert("Por favor, elige una opción.");
+        return;
+      }
+      // Special check for Q20 (checkboxes)
+      if (qIndex === 20) {
+        const checked = surveyForm.querySelectorAll('input[name="q20"]:checked').length;
+        if (checked > 3) {
+          alert("Por favor, elige solo hasta 3 opciones.");
+          return;
+        }
+      }
+
+      guardItemTime(qIndex);
+      riskCheck(qIndex);
+
+      if(qIndex < TOTAL_Q){
+        showQuestion(qIndex+1);
+      } else {
+        toFinish();
+        if(SEND_ON_FINISH){ await submit(); }
+      }
+    });
+
+    doneBtn.addEventListener("click", async () => {
+      if(!SEND_ON_FINISH){ await submit(); }
+      setTimeout(() => { window.location.href = "about:blank"; }, 500);
+    });
+    
+  </script>
+</body>
+</html>

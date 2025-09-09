@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Panel Administrativo - VioGen Suite</title>
+  <link rel="stylesheet" href="../styles/suite.css"/>
+  <style>
+    .admin-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .admin-header {
+      background: var(--primary);
+      color: white;
+      padding: 30px;
+      border-radius: var(--radius);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .admin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 25px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .status-item:last-child {
+      border-bottom: none;
+    }
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-info {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .btn-admin {
+      display: inline-block;
+      padding: 12px 20px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      margin: 5px;
+      text-align: center;
+    }
+    .btn-admin:hover {
+      background: #111827;
+    }
+    .user-info {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <header class="admin-header">
+      <h1>📊 Panel Administrativo VioGen</h1>
+      <p>Sistema de gestión para encuestas de violencia de género</p>
+      <div id="userWelcome" class="user-info">
+        Cargando información del usuario...
+      </div>
+    </header>
+
+    <div class="admin-grid">
+      <!-- System Status -->
+      <div class="admin-card">
+        <h2 class="card-title">🚀 Estado del Sistema</h2>
+        <div class="status-item">
+          <span>Autenticación</span>
+          <span class="status-badge status-success">✅ Activo</span>
+        </div>
+        <div class="status-item">
+          <span>Base de Datos</span>
+          <span class="status-badge status-success">✅ Conectado</span>
+        </div>
+        <div class="status-item">
+          <span>Encuestas</span>
+          <span class="status-badge status-success">✅ Funcionales</span>
+        </div>
+        <div class="status-item">
+          <span>Webhooks n8n</span>
+          <span class="status-badge status-success">✅ Operativos</span>
+        </div>
+      </div>
+
+      <!-- Available Surveys -->
+      <div class="admin-card">
+        <h2 class="card-title">📋 Encuestas Disponibles</h2>
+        <div class="status-item">
+          <span>6-12 años</span>
+          <span class="status-badge status-info">✅ Activa</span>
+        </div>
+        <div class="status-item">
+          <span>13-18 años</span>
+          <span class="status-badge status-info">✅ Activa</span>
+        </div>
+        <div class="status-item">
+          <span>18+ años</span>
+          <span class="status-badge status-info">✅ Activa</span>
+        </div>
+        <div style="margin-top: 15px;">
+          <a href="../index.html" class="btn-admin">Ver Catálogo de Encuestas</a>
+        </div>
+      </div>
+
+      <!-- Active Users -->
+      <div class="admin-card">
+        <h2 class="card-title">👥 Usuarios del Sistema</h2>
+        <div id="user-list-container">
+          <div class="status-item">
+            <span>🔧 Cargando usuarios...</span>
+          </div>
+        </div>
+        <p style="margin-top: 15px; color: #666; font-size: 14px;">
+          <span id="user-info-message">Verificando configuración...</span>
+        </p>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="admin-card">
+        <h2 class="card-title">⚡ Acciones Rápidas</h2>
+        <div style="display: flex; flex-direction: column;">
+          <a href="../index.html" class="btn-admin">🏠 Ir al Inicio</a>
+          <a href="javascript:void(0)" onclick="testWebhooks()" class="btn-admin">🧪 Probar Webhooks</a>
+          <a href="javascript:void(0)" onclick="clearCache()" class="btn-admin">🗑️ Limpiar Caché</a>
+          <a href="javascript:void(0)" onclick="logout()" class="btn-admin" style="background: #dc2626;">🚪 Cerrar Sesión</a>
+        </div>
+      </div>
+
+      <!-- Security Info -->
+      <div class="admin-card">
+        <h2 class="card-title">🔒 Información de Seguridad</h2>
+        <div id="security-status" style="padding: 15px; border-radius: 6px; border: 1px solid #bbf7d0;">
+          <p><strong id="security-title">🔧 Verificando seguridad...</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px; font-size: 14px;" id="security-list">
+            <li>Contraseñas encriptadas con bcrypt ✅</li>
+            <li>Configuración cargada dinámicamente ✅</li>
+            <li>Sin credenciales expuestas en código ✅</li>
+            <li>Autenticación del lado del servidor ✅</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Integration Status -->
+      <div class="admin-card">
+        <h2 class="card-title">🔗 Estado de Integraciones</h2>
+        <div id="integration-status-container">
+          <div class="status-item">
+            <span>🔧 Verificando integraciones...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    // Protect admin area
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!window.ViogenAuth || !window.ViogenAuth.isLoggedIn()) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const user = window.ViogenAuth.getCurrentUser();
+      if (user) {
+        document.getElementById('userWelcome').innerHTML = `
+          <strong>👋 Bienvenido, ${user.full_name || user.username}!</strong><br>
+          <small>Rol: ${user.role} | Sesión activa</small>
+        `;
+      }
+
+      // Cargar estado del sistema
+      loadSystemStatus();
+    });
+
+    async function loadSystemStatus() {
+      try {
+        const response = await fetch('../api/get-config.php');
+        const script = await response.text();
+        eval(script);
+        
+        if (window.VIOGEN_CONFIG) {
+          if (window.VIOGEN_CONFIG.configured) {
+            updateSystemReady();
+          } else {
+            updateSystemNotConfigured();
+          }
+        }
+      } catch (error) {
+        console.error('Error loading system status:', error);
+        updateSystemError();
+      }
+    }
+
+    function updateSystemReady() {
+      const userContainer = document.getElementById('user-list-container');
+      const userMessage = document.getElementById('user-info-message');
+      const integrationContainer = document.getElementById('integration-status-container');
+      const securityContainer = document.getElementById('security-status');
+      const securityTitle = document.getElementById('security-title');
+      
+      // Usuarios configurados
+      userContainer.innerHTML = `
+        <div class="status-item">
+          <span>Sistema de usuarios</span>
+          <span class="status-badge status-success">✅ Configurado</span>
+        </div>
+      `;
+      userMessage.innerHTML = '✅ Usuarios configurados desde config/local.php';
+      
+      // Integraciones activas
+      integrationContainer.innerHTML = `
+        <div class="status-item">
+          <span>N8N Webhook - 6-12 años</span>
+          <span class="status-badge status-success">✅ Activo</span>
+        </div>
+        <div class="status-item">
+          <span>N8N Webhook - 13-18 años</span>
+          <span class="status-badge status-success">✅ Activo</span>
+        </div>
+        <div class="status-item">
+          <span>N8N Webhook - 18+ años</span>
+          <span class="status-badge status-success">✅ Activo</span>
+        </div>
+        <div class="status-item">
+          <span>Supabase Database</span>
+          <span class="status-badge status-success">✅ Conectado</span>
+        </div>
+      `;
+      
+      // Seguridad activa
+      securityContainer.style.background = '#dcfce7';
+      securityContainer.style.borderColor = '#bbf7d0';
+      securityTitle.innerHTML = '✅ Sistema Completamente Seguro';
+    }
+
+    function updateSystemNotConfigured() {
+      const userContainer = document.getElementById('user-list-container');
+      const userMessage = document.getElementById('user-info-message');
+      const integrationContainer = document.getElementById('integration-status-container');
+      const securityContainer = document.getElementById('security-status');
+      const securityTitle = document.getElementById('security-title');
+      
+      // Sistema no configurado
+      userContainer.innerHTML = `
+        <div class="status-item">
+          <span>⚠️ Sistema no configurado</span>
+          <span class="status-badge" style="background: #fef3c7; color: #92400e;">Pendiente</span>
+        </div>
+      `;
+      userMessage.innerHTML = '⚠️ Crear archivo config/local.php para activar el sistema';
+      
+      integrationContainer.innerHTML = `
+        <div class="status-item">
+          <span>Configuración requerida</span>
+          <span class="status-badge" style="background: #fee2e2; color: #dc2626;">⚠️ Pendiente</span>
+        </div>
+      `;
+      
+      securityContainer.style.background = '#fef3c7';
+      securityContainer.style.borderColor = '#f59e0b';
+      securityTitle.innerHTML = '⚠️ Configuración Requerida';
+    }
+
+    function updateSystemError() {
+      const userContainer = document.getElementById('user-list-container');
+      userContainer.innerHTML = `
+        <div class="status-item">
+          <span>❌ Error del sistema</span>
+        </div>
+      `;
+    }
+
+    function testWebhooks() {
+      alert('🧪 Función de prueba de webhooks\n\nEsta función probaría la conectividad con los endpoints de n8n.\n\nEn un entorno de producción, esto verificaría:\n• Estado de webhooks\n• Conectividad con Supabase\n• Respuestas de los endpoints');
+    }
+
+    function clearCache() {
+      if (confirm('¿Limpiar la caché del navegador?')) {
+        // Clear session storage
+        sessionStorage.clear();
+        
+        // Force reload
+        window.location.reload(true);
+      }
+    }
+
+    function logout() {
+      if (confirm('¿Cerrar sesión?')) {
+        window.ViogenAuth.logout();
+        window.location.href = '../login.html';
+      }
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Suite VioGen - Encuestas de Violencia de Género</title>
+    <meta name="description" content="Suite de encuestas especializadas para la investigación de violencia de género en diferentes grupos etarios.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/suite.css"/>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="application-name" content="Suite VioGen">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Suite VioGen">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    <meta name="msapplication-TileColor" content="#007aff">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="theme-color" content="#007aff">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16x16.png">
+    <link rel="shortcut icon" href="icons/favicon.ico">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1 class="title">Suite VioGen</h1>
+        <p class="subtitle">Encuestas especializadas para la investigación de violencia de género</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="catalog">
+        <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">🧒 Personas 6–12 años</h2>
+            <p class="card-desc">Encuesta adaptada especialmente para personas de 6 a 12 años. Utiliza lenguaje claro, sensible y apropiado para la edad.</p>
+            <a class="button" href="viogen_612_web.html">
+              <span>Iniciar encuesta</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">🎓 Personas 13–18 años</h2>
+            <p class="card-desc">Encuesta diseñada para adolescentes de 13 a 18 años. Aborda temas de violencia de género, relaciones y experiencias sociales.</p>
+            <a class="button" href="viogen_1318_web.html">
+              <span>Iniciar encuesta</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">🧑 Personas 18+ años</h2>
+            <p class="card-desc">Encuesta sobre experiencias de vida y seguridad para personas mayores de 18 años. Incluye temas de violencia de pareja, acoso y búsqueda de ayuda.</p>
+            <a class="button" href="viogen_18mas.html">
+              <span>Iniciar encuesta</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+        
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <small>© 2025 Sondeva · Suite VioGen · Investigación en Violencia de Género</small>
+      </div>
+    </footer>
+
+  </body>
+  <script src="scripts/auth.js"></script>
+  <script>
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.ViogenAuth) {
+        window.ViogenAuth.guardLogin('login.html');
+      }
+      
+      // Register Service Worker for PWA
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+              console.log('ServiceWorker registration successful with scope: ', registration.scope);
+            })
+            .catch(function(err) {
+              console.log('ServiceWorker registration failed: ', err);
+            });
+        });
+      }
+    });
+  </script>
+  </html>
+
